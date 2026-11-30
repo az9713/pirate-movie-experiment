@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pirate Film Internals</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">Watch the film</a><a href="journey.html">How the film was made</a><a href="https://github.com/az9713/pirate-movie-experiment">Repository</a></nav>
+<h1>Inner workings: technology, models, protocol and every cost</h1>
+<p class="muted">Source: the five Claude Code session transcripts and the project files. Job IDs, media IDs, account balance, user ID, download links and local paths are removed.</p>
+
+<h2>1. The shape of the system</h2>
+<pre><code>User (chat: approvals, choices, watching the clips)
+   |
+Claude Code on a Windows 11 laptop      model: claude-sonnet-5-5
+   |                                    advisor: claude-fable-5-2
+   |-- local shell: ffmpeg, Python, curl ........ prompts, frames, joins   (0 credits)
+   |
+   |-- MCP connector "higgsfield mcp" (remote)
+          |-- estimate_*  ->  quote_ref          (free)
+          |-- generate_image  -> GPT Image 2.6   (paid)
+          |-- generate_video  -> MAGI-2          (paid)
+          |-- jobs_wait / balance / media_*      (free)
+          |-- sandbox_exec: Linux box with faster-whisper (no credits seen)
+                 |
+          result files on a CDN  --curl-->  laptop</code></pre>
+<p>There is no application and no server of our own. The “program” is a conversation: the model reads state, calls a tool, reads the result, and decides the next call.</p>
+
+<h2>2. Models used</h2>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Maker</th><th>Job</th><th>Use count</th></tr>
+<tr><td><code>claude-sonnet-5-5</code></td><td>Anthropic</td><td>The agent in all five sessions.</td><td>453 model replies</td></tr>
+<tr><td><code>claude-fable-5-2</code></td><td>Anthropic</td><td>Advisor: reviews the whole conversation when asked.</td><td>24 billed calls in the usage records</td></tr>
+<tr><td><code>gpt_image_2_6</code> (GPT Image 2.6)</td><td>OpenAI, via Higgsfield</td><td>Hero sheet, treasure map. 2k, high quality.</td><td>2 images</td></tr>
+<tr><td><code>magi_2</code> (MAGI-2)</td><td>Sand AI, via Higgsfield</td><td>Video with native audio, 1080p, 21:9.</td><td>15 submissions: 12 rendered, 3 blocked</td></tr>
+<tr><td>faster-whisper <code>base</code>, <code>small</code></td><td>open source</td><td>Speech detection on generated audio.</td><td>free checks</td></tr>
+</table></div>
+<p>Compared but not used: Seedance 2.5 (price quotes only). The blog used Seedance 2.0, GPT Image 2 and Soul Cinema.</p>
+
+<h2>3. Tech stack</h2>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>Item</th></tr>
+<tr><td>Agent harness</td><td>Claude Code 2.1.332</td></tr>
+<tr><td>Machine</td><td>Windows 11, PowerShell and Git Bash</td></tr>
+<tr><td>Video tools</td><td>ffmpeg 7.1.1, ffprobe</td></tr>
+<tr><td>Python</td><td>3.13.5, NumPy 2.2.6, Pillow 11.0.0, OpenCV</td></tr>
+<tr><td>Images</td><td>ImageMagick 7.1.1-47</td></tr>
+<tr><td>Generation</td><td>Higgsfield (Plus plan), reached through MCP</td></tr>
+<tr><td>Web research</td><td>Exa search and fetch</td></tr>
+<tr><td>State between sessions</td><td><code>HANDOFF.md</code>, one memory file</td></tr>
+<tr><td>Not used</td><td>Blender, rented GPUs, any custom web service, any API key in the project</td></tr>
+</table></div>
+
+<h2>4. How Claude talked to Higgsfield</h2>
+<p>Through <b>MCP (Model Context Protocol)</b>. Higgsfield runs a remote MCP server. The user connected it to the Claude account and signed in once. Claude then saw a list of typed tools, for example <code>generate_video</code>, with a JSON schema for the arguments. A call is a JSON object; the reply is a JSON object or text. The project holds no Higgsfield API key. The network traffic of the connector was not inspected.</p>
+<p>Three connectors were present: <b>higgsfield mcp</b> (did the work), <b>Higgsfield AI</b> (read-only, used twice to read model data and once the balance) and <b>higgsfield-bridge</b> (controls desktop apps such as Blender; none was connected). Tool schemas load on demand, through a <code>ToolSearch</code> step, so the model's context does not hold hundreds of unused tools.</p>
+
+<h3>One paid video, call by call</h3>
+<ol>
+<li><code>balance</code>: read credits.</li>
+<li><code>media_upload</code>: ask for a one-time upload URL for each reference image or prompt file.</li>
+<li><code>curl -X PUT</code> the file to that URL from the laptop.</li>
+<li><code>media_confirm</code>: Higgsfield returns a media ID.</li>
+<li><code>estimate_video_cost</code>: free. Returns the price and a <code>quote_ref</code>.</li>
+<li>The agent compares the price with what the user approved.</li>
+<li><code>generate_video</code> with only the quote reference, so the run is exactly what was priced.</li>
+<li><code>jobs_wait</code> until <code>completed</code>, <code>failed</code> or <code>nsfw</code>.</li>
+<li><code>curl</code> the result file to the laptop; <code>balance</code> again.</li>
+</ol>
+<pre><code>estimate_video_cost {"params": {
+  "model": "magi_2", "duration": 6, "aspect_ratio": "21:9", "resolution": "1080p",
+  "seed": 417, "enhance_prompt": false, "generate_audio": true,
+  "use_unlim": false, "count": 1,
+  "prompt": {"ref": "sandbox:film1/part4s1.txt"},
+  "medias": [
+    {"value": "&lt;hero sheet id&gt;", "role": "image_references"},
+    {"value": "&lt;parrot id&gt;",     "role": "image_references"}, ...
+  ]}}
+ -> {"cost": {"credits": 15}, "quote_ref": "quote:&lt;token&gt;"}
+
+generate_video {"params": {"ref": "quote:&lt;token&gt;"}}</code></pre>
+<p><b>Quirks found.</b></p>
+<ul>
+<li>A long prompt can be uploaded, copied into the Higgsfield sandbox, and referenced as <code>sandbox:…</code>. The quote echoes its character count and SHA-256, which proves the right text was priced. Prompts of about 3,000 characters also worked inline.</li>
+<li>MAGI-2 renamed media role <code>image</code> to <code>image_references</code> and said so in the quote (“MAGI-2 backend expects schema-key media roles”).</li>
+<li><code>start_image</code> (a first frame) and <code>image_references</code> cannot be combined.</li>
+<li>The <code>transactions</code> tool failed every time with an output-schema error.</li>
+<li>The content filter returns <code>nsfw</code> with a generic message. The three blocked jobs cost nothing.</li>
+</ul>
+
+<h3>Render wait times</h3>
+<p>Time from submission to the first check that showed “completed”. These are upper limits, because checks were not continuous. Most 5 to 15 s renders showed completed after 7 to 9 minutes. The 4 s cannon shot took at most 3 minutes. Two checks showed about 12 minutes. One block showed after about 2 minutes.</p>
+
+<h3>Tool calls to Higgsfield, all five sessions</h3>
+<div class="scroll"><table>
+<tr><th>Tool</th><th>Calls</th><th>Tool</th><th>Calls</th></tr>
+<tr><td>jobs_wait</td><td>42</td><td>media_confirm</td><td>14</td></tr>
+<tr><td>estimate_video_cost</td><td>30</td><td>media_upload</td><td>13</td></tr>
+<tr><td>balance</td><td>26</td><td>models_explore</td><td>9</td></tr>
+<tr><td>sandbox_exec</td><td>25</td><td>estimate_image_cost</td><td>5</td></tr>
+<tr><td>generate_video</td><td>15</td><td>transactions (all failed)</td><td>3</td></tr>
+<tr><td>generate_image</td><td>2</td><td>show_generations</td><td>3</td></tr>
+</table></div>
+
+<h2>5. Prompts</h2>
+<p>The early prompts keep the blog's structure: <code>SCENE CONTEXT</code>, <code>ACTIVE REFERENCES</code> (“Image 1 is the character sheet… the only source of his identity”), <code>LOCATION MAP</code>, <code>FIRST FRAME / BLOCKING</code>, action in order, physics rules, identity locks, camera, audio and style. The blog's <code>@name</code> asset tags became “Image 1”, “Image 2”. Late prompts are short single paragraphs for one shot.</p>
+<p>How much is the blog's text? Measured as the share of words inside runs of 8 words that also appear on the blog page: Part 1 78%, Part 1 retake 61%, Part 2 36%, Parts 3 to 5 between 2% and 13%.</p>
+<p>The adapted prompts for Parts 2 to 5 are in <a href="https://github.com/az9713/pirate-movie-experiment/tree/main/prompts">prompts/</a>. The two Part 1 prompts are left out because most of their text is the blog’s. Not every file was used for a final shot; some belong to blocked or rejected runs. The two image prompts are written for GPT Image 2.6; the map prompt in full:</p>
+<pre style="white-space:pre-wrap"><code>Product reference photograph of one flat square early eighteenth century treasure map on aged parchment with torn, irregular edges, seen straight from above, filling most of the frame, on a plain medium-grey seamless backdrop with soft even studio light. Hand-drawn in dark brown ink: a compass cross in the top-left corner; a small sailing ship on the left side; one dashed course line running from the ship across the sheet to the right; at the end of the line a small island with exactly two palm trees, marked with one red stitched X. Wide areas of empty stained parchment between these elements, a few creases and water stains. The drawing contains only the compass cross, the ship, the dashed line, the island with two palms and the red X, with no lettering.</code></pre>
+
+<h2>6. How faults were found without watching</h2>
+<p>The model cannot play a video. It extracted frames with ffmpeg, made labelled contact sheets and enlarged crops with Python, and read those images. It measured some things in pixels (cannon recoil, water-column height). For sound it ran speech-to-text and read loudness numbers. It never heard the audio.</p>
+
+<h2>7. Local editing (free)</h2>
+<ul>
+<li><a href="https://github.com/az9713/pirate-movie-experiment/blob/main/scripts/join.py"><code>join.py</code></a>: joins clips by exact frame ranges with ffmpeg <code>select</code> + <code>setpts</code>, pads or cuts the audio to match, adds 20 ms audio fades, re-encodes with x264 CRF 14 and fails if the frame count is wrong.</li>
+<li><a href="https://github.com/az9713/pirate-movie-experiment/blob/main/scripts/squash_column.py"><code>squash_column.py</code></a>: lowers a water column by splitting each frame into a clean background and the brightening above the horizon, then scaling only that layer. Used in Part 3.</li>
+<li><a href="https://github.com/az9713/pirate-movie-experiment/blob/main/scripts/squash_column_p4s1.py"><code>squash_column_p4s1.py</code></a>: a second version for a backlit column. Its output was not used.</li>
+</ul>
+<p>The scripts are records. The two column scripts are tuned to one clip each, and the source clips are not published.</p>
+<p>The published <code>film1.mp4</code> is the accepted file, rewrapped without re-encoding so that a browser can start it sooner. Image copies here are re-encoded JPEG files. This removed their embedded metadata, which included job IDs and the AI content credentials (C2PA) of the two generated images. Those two images are AI-generated.</p>
+<p>Join order of the final film:</p>
+<div class="scroll"><table>
+<tr><th>Film time (s)</th><th>Source</th></tr>
+<tr><td>0.00–10.72</td><td>Part 1 take 1</td></tr>
+<tr><td>10.72–15.92</td><td>Part 1 last-shot retake</td></tr>
+<tr><td>15.92–17.12</td><td>Part 2 first-shot retake (first 1.2 s)</td></tr>
+<tr><td>17.12–28.60</td><td>Part 2 take 1</td></tr>
+<tr><td>28.60–41.08</td><td>Part 3 take 1</td></tr>
+<tr><td>41.08–46.24</td><td>Part 3 retake, column lowered locally</td></tr>
+<tr><td>46.24–52.40</td><td>Part 4 shot 1</td></tr>
+<tr><td>52.40–56.32</td><td>Part 4 shot 2, trimmed</td></tr>
+<tr><td>56.32–61.52</td><td>Part 4 shot 3</td></tr>
+<tr><td>61.52–63.84</td><td>Part 5a, frames 40–97</td></tr>
+<tr><td>63.84–70.00</td><td>Part 5b take 2</td></tr>
+</table></div>
+
+<h2 id="costs">8. Higgsfield cost, every paid or priced step</h2>
+<p>US dollars are an estimate: credits × (US$59 ÷ 1,200), the monthly list price of the Plus plan found by web search during the project. It was not checked against an invoice. On annual billing (about US$30 a month) the figure is about half.</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>Step</th><th>Bought (s)</th><th>Credits</th><th>Running total</th><th>≈US$</th><th>In film (s)</th></tr>
+<tr><td>1</td><td>Hero sheet, GPT Image 2.6</td><td class="n">–</td><td class="n">2</td><td class="n">2</td><td class="n">0.10</td><td class="n">reference</td></tr>
+<tr><td>2</td><td>Treasure map, GPT Image 2.6</td><td class="n">–</td><td class="n">2</td><td class="n">4</td><td class="n">0.10</td><td class="n">reference</td></tr>
+<tr><td>3</td><td>Part 1, take 1</td><td class="n">15</td><td class="n">37.5</td><td class="n">41.5</td><td class="n">1.84</td><td class="n">10.72</td></tr>
+<tr><td>4</td><td>Part 1, retake of last shot</td><td class="n">5</td><td class="n">12.5</td><td class="n">54</td><td class="n">0.61</td><td class="n">5.20</td></tr>
+<tr><td>5</td><td>Part 2, take 1</td><td class="n">15</td><td class="n">37.5</td><td class="n">91.5</td><td class="n">1.84</td><td class="n">11.48</td></tr>
+<tr><td>6</td><td>Part 2, retake of first shot</td><td class="n">4</td><td class="n">10</td><td class="n">101.5</td><td class="n">0.49</td><td class="n">1.20</td></tr>
+<tr><td>7</td><td>Part 3, take 1</td><td class="n">15</td><td class="n">37.5</td><td class="n">139</td><td class="n">1.84</td><td class="n">12.48</td></tr>
+<tr><td>8</td><td>Part 3, retake of miss shot</td><td class="n">5</td><td class="n">12.5</td><td class="n">151.5</td><td class="n">0.61</td><td class="n">5.16</td></tr>
+<tr><td>9</td><td>Part 4, full: <b>blocked</b> (quoted 37.5)</td><td class="n">0</td><td class="n">0</td><td class="n">151.5</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>10</td><td>Part 4, shots 1+2: <b>blocked</b> (quoted 25)</td><td class="n">0</td><td class="n">0</td><td class="n">151.5</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>11</td><td>Part 4, shots 1+2, two images removed: <b>blocked</b> (quoted 25)</td><td class="n">0</td><td class="n">0</td><td class="n">151.5</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>12</td><td>Part 4, shot 2 (cannonball)</td><td class="n">4</td><td class="n">10</td><td class="n">161.5</td><td class="n">0.49</td><td class="n">3.92</td></tr>
+<tr><td>13</td><td>Part 4, shot 1 (the order)</td><td class="n">6</td><td class="n">15</td><td class="n">176.5</td><td class="n">0.74</td><td class="n">6.16</td></tr>
+<tr><td>14</td><td>Part 4, shot 3 (keg blast)</td><td class="n">5</td><td class="n">12.5</td><td class="n">189</td><td class="n">0.61</td><td class="n">5.20</td></tr>
+<tr><td>15</td><td>Part 5a (deck)</td><td class="n">5</td><td class="n">12.5</td><td class="n">201.5</td><td class="n">0.61</td><td class="n">2.32</td></tr>
+<tr><td>16</td><td>Part 5b take 1: <b>rejected</b></td><td class="n">6</td><td class="n">15</td><td class="n">216.5</td><td class="n">0.74</td><td class="n">0</td></tr>
+<tr><td>17</td><td>Part 5b take 2</td><td class="n">6</td><td class="n">15</td><td class="n">231.5</td><td class="n">0.74</td><td class="n">6.16</td></tr>
+<tr><th></th><th>Total</th><th>91</th><th>231.5</th><th></th><th>11.38</th><th>70.00</th></tr>
+</table></div>
+
+<h3>By part</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Credits</th><th>Seconds in film</th><th>Credits per film second</th></tr>
+<tr><td>Images</td><td class="n">4</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>1</td><td class="n">50</td><td class="n">15.92</td><td class="n">3.14</td></tr>
+<tr><td>2</td><td class="n">47.5</td><td class="n">12.68</td><td class="n">3.75</td></tr>
+<tr><td>3</td><td class="n">50</td><td class="n">17.64</td><td class="n">2.83</td></tr>
+<tr><td>4</td><td class="n">37.5</td><td class="n">15.28</td><td class="n">2.45</td></tr>
+<tr><td>5</td><td class="n">42.5</td><td class="n">8.48</td><td class="n">5.01</td></tr>
+<tr><th>All</th><th>231.5</th><th>70.00</th><th>3.31</th></tr>
+</table></div>
+<ul>
+<li>91 seconds of video were bought and 70 are in the film (77%). One render was thrown away whole (15 credits).</li>
+<li>Plan: 240 credits. Maximum: 400. Result: 231.5.</li>
+<li>The account fell by 10 more credits than these steps during the same period. The project record attributes them to other work, so they are not counted. The transaction list never loaded, so this was not confirmed.</li>
+<li>No credits: price quotes, uploads, job waits, local editing. No charge was seen for the sandbox.</li>
+<li>For comparison, the first estimate for the whole blog film (4 scenes, as shown, 4K, Seedance 2.5) was about 50,400 credits. Film 1 is one scene of four at 1080p with another model, so the two figures are not like for like.</li>
+</ul>
+
+<h2>9. Claude cost</h2>
+<p><b>This is larger than the media cost.</b> The figures are token counts from the transcripts, priced at Anthropic API list prices. A Claude subscription is billed differently, so this is not what was paid.</p>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Work</th><th>Agent (Sonnet 5.5)</th><th>Advisor (Fable 5.2)</th><th>Total</th></tr>
+<tr><td>1</td><td>Connections, prices, blog study, images, Part 1 take 1</td><td class="n">$4.08</td><td class="n">$9.62</td><td class="n">$13.70</td></tr>
+<tr><td>2</td><td>Part 1 retake, Part 2</td><td class="n">$3.98</td><td class="n">$8.61</td><td class="n">$12.59</td></tr>
+<tr><td>3</td><td>Part 3</td><td class="n">$3.28</td><td class="n">$7.64</td><td class="n">$10.92</td></tr>
+<tr><td>4</td><td>Part 4 blocks and shot 2</td><td class="n">$4.31</td><td class="n">$5.88</td><td class="n">$10.19</td></tr>
+<tr><td>5</td><td>Rest of Part 4, Part 5, final join</td><td class="n">$6.42</td><td class="n">$14.87</td><td class="n">$21.29</td></tr>
+<tr><th></th><th>Total</th><th>$22.07</th><th>$46.61</th><th>$68.68</th></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Tokens</th><th>Agent</th><th>Advisor</th><th>List price per million (agent / advisor)</th></tr>
+<tr><td>Fresh input</td><td class="n">1,136</td><td class="n">4,701,693</td><td class="n">$2 / $8</td></tr>
+<tr><td>Cache write (priced at the 1-hour rate)</td><td class="n">1,983,873</td><td class="n">0</td><td class="n">$4 / $16</td></tr>
+<tr><td>Cache read</td><td class="n">94,322,873</td><td class="n">0</td><td class="n">$0.10 / $0.20</td></tr>
+<tr><td>Output</td><td class="n">470,296</td><td class="n">224,967</td><td class="n">$10 / $40</td></tr>
+</table></div>
+<ul>
+<li>The advisor is 68% of the Claude figure. Each call sends the whole conversation with no cache discount.</li>
+<li>The agent read 94 million cached tokens. Long sessions cause this: every tool call re-reads the conversation.</li>
+<li>The transcripts hold more advisor call entries (39) than the usage records bill (24). The difference was not explained, so the advisor figure can be low.</li>
+<li>Not included: the later session that wrote these reports and published the repository.</li>
+<li>Session 1 also covered questions that film 1 did not need (Blender, GPU rental).</li>
+</ul>
+<p>Combined, at list prices: about US$80 (US$11.38 media plus US$68.68 model use), or about US$1.14 per finished second. Electricity, the user's time and subscription fees are not counted.</p>
+
+<h2>10. What a next film should change</h2>
+<ul>
+<li>Plan single shots of 4 to 6 s from the start.</li>
+<li>Read the borrowed prompt for odd movements and risky words before the first run.</li>
+<li>Start follow-on shots from a frame that shows the full costume.</li>
+<li>Clear the session more often, and call the advisor less. This is where most of the money went.</li>
+<li>Watch and listen to each clip before the next paid run. Frame checks cannot hear a swear word.</li>
+</ul>
+</main>
+</body>
+</html>
