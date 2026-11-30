@@ -16,14 +16,23 @@
 <div class="card">
 <p><b>Dates:</b> 2026-11-29 to 2026-11-30 (UTC)</p>
 <p><b>Deliverable:</b> <a href="index.html">film1.mp4</a>, 70.0 s, 1750 frames, 25 fps, 2206×946, sound included. The user accepted the film on 2026-11-30.</p>
-<p><b>Cost:</b> 231.5 Higgsfield credits, about US$11.38. Claude model use was about US$69 at API list prices. <a href="how-it-works.html#costs">All costs per step</a>.</p>
+<p><b>Cost:</b> 231.5 Higgsfield credits, about US$11.38. Claude model use was about US$69 at API list prices to make the film, and about US$10 more to write the reports and publish. <a href="how-it-works.html#costs">All costs per step</a>.</p>
 </div>
 
 <p class="muted"><b>How this report was written.</b> This is a reconstruction. A later session wrote it from the five session transcripts, the handoff file and the project files. It was not written from memory of the work. Where a fact is a guess or an estimate, the text says so. Account identifiers, local paths and personal data are removed.</p>
+<p class="muted"><b>Second sweep, 2026-11-30.</b> The first version of this page missed faults and events. One cause: it was written from digests that cut each agent reply at 1,100 characters, so the ends of long fault lists were lost. A second pass read the cut text and added the missing items, including the publishing session (<a href="#publishing">section 8</a>).</p>
 
 <h2>1. The brief, starting with the blog</h2>
 <p>The source is the Higgsfield blog post <a href="https://higgsfield.ai/blog/case4k">“Make Viral AI Short Films With This Exact Workflow”</a>, with its <a href="https://www.youtube.com/watch?v=CHHH8tNioSc">video tutorial</a>. The post shows a short film in 4 scenes and 13 parts. It gives the full prompt for each part and asset packs (character sheets, ships, props, locations). Its method: make fixed reference images first, then write each scene as a long structured prompt, then generate video. It used Soul Cinema and GPT Image 2 for images, Seedance 2.0 for video, and a Claude skill to write the prompts.</p>
-<p>The user's requests, word for word:</p>
+<h3>How the brief formed</h3>
+<p>The project did not start with the blog. The first message began: “do you have connections to higgsfield ? […]”. Questions about local Blender, rented GPUs and the monthly credits came next. The blog link came 14 minutes later. The plan then changed four times:</p>
+<ol>
+<li>The user: “i am going to use up 1200 monthly credit for one movie.” The agent proposed a film of about 60 s with Seedance 2.5 at 720p.</li>
+<li>The user: “but what if i really want to create something like the one from https://higgsfield.ai/blog/case4k but of lower resolution, i.e an action filem”. The agent proposed scene 1 only, about 75 s, with Seedance 2.5 at 480p.</li>
+<li>The user: “what about use MAGI-2 replacing seedance 2.5”. The agent proposed a test of both models on one hard part for 82.5 credits. That test never ran, so the quality of the two models was not compared.</li>
+<li>While the agent made the hero sheet, the user added: “one hard constraint: do not use up 1200 credits for this one film. i want to try at least 3-5 films this month”.</li>
+</ol>
+<p>Three of the user's later requests, word for word:</p>
 <blockquote>
 <p>“https://higgsfield.ai/blog/case4k &lt;-- estimate how much credits will this workflow cost assuming using Seedance 2.5”</p>
 <p>“ok walk me step by step of the project in https://higgsfield.ai/blog/case4k using magi-2 and may be gpt image 2.5/2.6”</p>
@@ -33,6 +42,7 @@
 
 <h2>2. Cold start: what the first session had to settle</h2>
 <p><b>Connections.</b> Three Higgsfield connectors were available in Claude. One generates media. One only reads. One controls desktop creative apps, and no app was open. Blender was installed, but film 1 did not use Blender. The account also allowed GPU rental, and the agent rented nothing.</p>
+<p><b>State at the start.</b> Blender was not on the command search path (<code>which: no blender in (…)</code>). Blender 5.3.0 started from its install folder. A search path entry for Blender 5.2.1 pointed to a folder without the program. The scene packs of the blog held 34 images, and the prompts named 34 assets. The longest prompt had 13,234 characters against an API limit of 15,000, and used up to 9 references against a limit of 10. The terms of use of the asset packs were not checked. The data terms for uploads to Higgsfield and Sand AI were not checked.</p>
 <p><b>Budget.</b> The agent estimated the blog workflow as shown at about <b>50,400 credits</b> at 4K with Seedance 2.5. That is 42 months of a 1,200-credit monthly plan. The estimate assumed about 120 clips: about 30 prompt runs counted from the video, times 4 clips each. The assumption is not verified.</p>
 <p><b>Model change.</b> Seedance 2.5 at 1080p cost 16 credits per second. MAGI-2 (by Sand AI) cost 2.5 credits per second at 1080p, 6.4 times less. Web search showed that MAGI-2 was released on 2026-11-24, five days before the first render, and found no independent quality test.</p>
 <p><b>The user's limit.</b> The user first planned to spend a whole month of credits on one film. The user then changed the rule to 3 to 5 films each month. The agent saved that rule to its memory: plan about 240 credits for each film, 400 at most. The 13-part film became 4 films, one for each blog scene. Film 1 is scene 1, the pirate sea battle, in 5 parts.</p>
@@ -54,12 +64,13 @@
 <tr><td>Free local fix before a paid retake</td><td>Retake each fault</td><td>A trim or a join costs 0 credits and cannot add new model faults.</td></tr>
 <tr><td>Change blog action that breaks physics</td><td>Keep the blog text</td><td>The user's rule 1. A solid iron ball does not explode, so a powder keg explodes. One bow cannon cannot fire several shots in seconds, so there is one hit.</td></tr>
 <tr><td>Start a shot from a frame of the previous clip (<code>start_image</code>)</td><td>Reference images only</td><td>The start frame held face, ship and light better. It cannot be combined with reference images.</td></tr>
+<tr><td>Enemy ship about 500 m away in Part 3</td><td>4 to 5 km, as the Part 2 prompt said</td><td>The agent judged from general knowledge, not checked, that such a cannon cannot place a near miss at 4 to 5 km. The film must imply that time passed.</td></tr>
 <tr><td>Stop after film 1</td><td>Start film 2</td><td>Each film needs its own budget approval.</td></tr>
 </table></div>
 <p>Not built on purpose: no music track, no colour grade, no upscale, no title cards. The sound is the sound that MAGI-2 generated.</p>
 
 <h2>4. The core problem: one man and one set of physics across 12 separate renders</h2>
-<p>A video model does not remember the previous clip. Each of the 12 rendered clips was an independent generation. The same face, scar, shark tooth, parrot shoulder, ship and sun direction had to come from text and reference images each time. No prompt can guarantee this. The method was therefore: write strict identity and physics rules into the prompt, render, extract frames, look for faults, then keep, trim, or render again.</p>
+<p>A video model does not remember the previous clip. Each of the 12 rendered clips was a separate generation. Only a clip with a start frame saw a picture from an earlier clip. The same face, scar, shark tooth, parrot shoulder, ship and sun direction had to come from text and reference images each time. No prompt can guarantee this. The method was therefore: write strict identity and physics rules into the prompt, render, extract frames, look for faults, then keep, trim, or render again.</p>
 <p>One long prompt also gives the model many ways to fail. Film 1 moved from 15-second, multi-shot prompts to single shots of 4 to 6 seconds. A fault in a short shot costs less to repair.</p>
 
 <h3>The film, part by part</h3>
@@ -68,11 +79,13 @@
 
 <h3>Part 1, the cabin and the map (0 to 15.92 s, 50 credits)</h3>
 <p>Take 1 (15 s, 37.5 credits) delivered all 4 shots and all 3 spoken lines. The agent rejected it: after he slaps the map down the face became smoother, the stubble and the shark tooth disappeared, and the map lost its drawing. A 5 s retake of only the last shot (12.5 credits) tested whether a short clip holds the face. It did not prove that: the face still changed after the head turn. The user watched both and approved. The final Part 1 is take 1 up to 10.72 s plus the 5.2 s retake. The map layout changes at that join.</p>
+<p><b>The approval overrode the agent's stop rule.</b> Before the retake, the agent wrote that a second face change would mean that MAGI-2 fails the consistency rule for action shots. Its report on the retake said “does not pass”: the frames after the slap were blurred, the face was smooth at 3.68 to 3.84 s of that clip, and the map did not agree with the map image. It recommended a Seedance 2.5 comparison and no more MAGI-2 spend on that shot. The user played both clips and wrote “i approve”. No comparison ran.</p>
 <figure><img src="img/w-face-drift.jpg" alt="Captain at the desk with a crewman in the doorway" loading="lazy"><figcaption>Take 1, after the slap: the part that was replaced.</figcaption></figure>
 
 <h3>Part 2, the deck and the spyglass (15.92 to 28.60 s, 47.5 credits)</h3>
 <p>The blog prompt asked for a “comically odd hurried scurry — up on TIPTOE, quick tiny mincing steps”. The agent kept it and did not tell the user before the run. The user asked: “The main character hunched and slid as he emerged. Why did you prompt this movement? Fix it at minimal cost.” The agent admitted the mistake. A 4 s retake (10 credits) fixed the run, but the parrot landed on the wrong shoulder and the close face looked younger. The user chose to use only the first 1.2 s of the retake.</p>
 <p><b>New rule from this fault:</b> before a run, tell the user each odd movement that the prompt asks for.</p>
+<p>The agent had also sent take 1 to the user without a check of its frames (“I have not checked the video”). The records show no later close check of shots 2 to 4 of take 1, and those shots are in the film.</p>
 <div class="grid">
 <figure><img src="img/w-hunched-run.jpg" alt="Captain running hunched" loading="lazy"><figcaption>Rejected: the hunched run that the prompt asked for.</figcaption></figure>
 <figure><img src="img/w-parrot.jpg" alt="Captain with parrot on the near shoulder" loading="lazy"><figcaption>Retake: parrot on the right shoulder, face reads younger.</figcaption></figure>
@@ -80,6 +93,7 @@
 
 <h3>Part 3, the enemy fires (28.60 to 46.24 s, 50 credits)</h3>
 <p>Take 1 (37.5 credits) was good for the villain and the cannon. The agent measured the cannon carriage: it moved about 128 pixels back while the rail stayed still, so recoil was present. In the miss shot the water column was taller than the masts and did not fall. A 5 s retake (12.5 credits) fixed the fall but was still tall. A Python script then lowered the column to about 0.7 of mast height, at no cost.</p>
+<p><b>An instruction that was not completed.</b> The user wrote: “approved. after the render, check the frames as you outlined and fix all found problems. iterate till all problems fixed.” The same message set a credit floor below which the agent had to ask first. The agent stopped near that floor and reported that not all problems were fixed. In the middle shot, the earring was on the wrong ear, the forehead mark was weak, the hair blew the wrong way, the gun hand ended behind the captain and the match burned with an open flame. The gap between the splash and the stern was 4 to 9% of the ship length; the prompt asked for 50%. The first shot lasted 3.92 s, not about 2 s. The agent had first said that face and costume stayed the same, then corrected itself about the earring and the mark. A later session recommended a 22.5-credit retake, because the hair broke physics rule 1. The user answered: “part 3 is good. go to part 4.”</p>
 <figure><img src="img/w-tall-column.jpg" alt="Very tall water column beside a ship" loading="lazy"><figcaption>Rejected: take 1 water column.</figcaption></figure>
 
 <h3>Part 4, the chase (46.24 to 61.52 s, 37.5 credits)</h3>
@@ -90,6 +104,7 @@
 <li>Same, without the helmsman and cannonball images (quoted 25): blocked after about 2 minutes. All remaining images had passed before, so the text became the suspect.</li>
 </ol>
 <p>The agent then corrected itself: its reason to suspect the helmsman image was wrong, because the villain image had the same features and had passed. It also compared its words with the blog prompt and found that the blog used the same kind of words, some more violent. But the blog used Seedance 2.0, a different model.</p>
+<p><b>Misunderstandings on the way.</b> The user wrote “go !”; the agent took it as approval of the free preparation only, and asked again before the spend. The agent wrote “cuts” where it meant shots, and the user asked: “i do not understand why it's mean by "Cuts 1 and 2", "Cut 3". do you  meaning dropping them”. Before one run the user asked: “but didnt we have the cannon shot in the parts1-3”. The shot stayed, because the flight with the ball was a new view.</p>
 <p>The way through was to split Part 4 into three single shots:</p>
 <ul>
 <li><b>Shot 2, the flying cannonball</b> (4 s, 10 credits), no people: passed. The first 0.3 s showed the muzzle behind the rail, so it was trimmed.</li>
@@ -122,7 +137,7 @@
 <div class="scroll"><table>
 <tr><th>Tool</th><th>What it did in this project</th></tr>
 <tr><td>Claude Code (Claude Sonnet 5.5)</td><td>Planned, wrote prompts, called Higgsfield, ran local commands, looked at frames.</td></tr>
-<tr><td>Advisor (Claude Fable 5.2)</td><td>A stronger model that reviewed the session at decision points. Its replies are stored encrypted, so this report cannot say what it changed.</td></tr>
+<tr><td>Advisor (Claude Fable 5.2)</td><td>A stronger model that reviewed the session at decision points. In the five film sessions its replies are stored encrypted, so this report cannot say what it changed there. Section 8 lists changes from the publishing session.</td></tr>
 <tr><td>Higgsfield MCP connector</td><td>Quotes, uploads, image and video generation, job waits, a cloud sandbox.</td></tr>
 <tr><td>GPT Image 2.6</td><td>Hero sheet and treasure map.</td></tr>
 <tr><td>MAGI-2</td><td>All video and all sound.</td></tr>
@@ -130,6 +145,9 @@
 <tr><td>ffmpeg / ffprobe</td><td>Frame extraction, trims, joins, frame counts, loudness.</td></tr>
 <tr><td>Python, Pillow, NumPy, OpenCV</td><td>Contact sheets and the two water-column edits.</td></tr>
 <tr><td>Exa web search</td><td>Read the blog and looked up prices and the model maker.</td></tr>
+<tr><td>git 2.55.0, GitHub CLI <code>gh</code> 2.88.1, GitHub Pages</td><td>Publishing session: made the repository, pushed it and served the site from <code>/docs</code>.</td></tr>
+<tr><td>Chrome DevTools connector</td><td>Publishing session: checked the pages in a browser.</td></tr>
+<tr><td>Skills <code>dev-journey</code>, <code>asd-ste100</code>, <code>claude-api</code></td><td>Publishing session: report structure, writing rules and Claude list prices.</td></tr>
 </table></div>
 <p>No subagents were used. All work ran in the main session.</p>
 
@@ -153,27 +171,36 @@
 <li><b>The ffmpeg trim filter lost the last frame.</b> Fix: <code>select</code> + <code>setpts</code> in <code>join.py</code>, with an assert on the frame count.</li>
 <li><b>Column edit damaged the arm</b>, and one build failed with <code>ValueError: operands could not be broadcast together with shapes (655,660,3) (640,660,3)</code>.</li>
 <li><b>Interrupted reply.</b> <code>API Error: The response stopped arriving.</code> The user typed “Continue”.</li>
-<li><b>Sessions grew too large.</b> One passed about 400,000 tokens of context. Hooks warned again and again. This raised the Claude cost.</li>
+<li><b>Sessions grew too large.</b> A warning hook reported about 400,000 tokens of context in one session. Claude Code also summarized the context automatically five times in the film sessions, at 209,942 to 307,958 tokens by its own measure. Detail is lost at each summary. Long sessions raised the Claude cost.</li>
+<li><b>Hook text in front of answers.</b> The warning hook told the agent to repeat its note at the top of a reply. The user received these notes many times before the answer.</li>
+<li><b>A download link with an account ID.</b> The user asked to play a clip on a phone. The agent sent the file and also pasted a direct link. The link contained the account's user ID, and anyone with the link could possibly play the video. The agent said not to share it.</li>
+<li><b>Attachment too large.</b> The joined Parts 1 to 3 were 39.5 MiB against a 30 MiB limit. The agent sent a smaller preview.</li>
+<li><b>Small tool failures.</b> A one-off Python search failed inside the regular expression compiler. An upload with <code>curl -o /dev/stdout</code> ended with <code>Exit code 23</code> although the server answered <code>HTTP 200</code>. After the failed column build, a chained step failed with <code>python.exe: can't open file</code>.</li>
 </ol>
 <p><b>Near miss:</b> a theory about which word triggered the filter looked convincing until the blog's own prompt was checked and found to use “water beading” too. The theory was downgraded to a guess.</p>
 <p><b>Luck and fragility:</b> shot 3 worked on the first try. The same prompts and seed are not guaranteed to give the same film again, and the filter's behaviour is unexplained.</p>
 
 <h2>7. Verification, and what was not verified</h2>
 <p><b>Checked:</b> frames extracted from clips and inspected as images; frame counts with <code>ffprobe</code> (final 1750 = 70.0 s × 25); credit balance around paid runs; words in the audio with a speech detector.</p>
-<p><b>Not checked by the agent:</b> motion in real-time playback, and sound by ear. A still frame cannot show a slide, a jitter or a bad voice. Not every join was checked for sound.</p>
+<p><b>Not checked by the agent:</b> motion in real-time playback, and sound by ear. A still frame cannot show a slide, a jitter or a bad voice. Not every join was checked for sound. Finger counts were not checked in every shot. Shots 2 to 4 of Part 2 have no recorded close check.</p>
 
 <h3>Faults that are still in the accepted film</h3>
 <div class="scroll"><table>
 <tr><th>Film time</th><th>Fault</th></tr>
 <tr><td>7.5–8.0 s</td><td>An ink cross shows on the back of the map.</td></tr>
+<tr><td>8.3–10.7 s</td><td>The head cloth is not visible in the view from behind the shoulder.</td></tr>
 <tr><td>10.72 s</td><td>The map changes shape and layout at the join.</td></tr>
+<tr><td>10.72–15.92 s</td><td>The map does not agree with the map image, and its drawing almost disappears on the desk. The crewman is not the black silhouette that the prompt asked for.</td></tr>
+<tr><td>about 14.4–14.6 s</td><td>After the slap the face is smooth, with no visible stubble.</td></tr>
 <tr><td>Part 2, last shot</td><td>A crewman appears to point toward the island's side, not at the enemy.</td></tr>
 <tr><td>Part 3</td><td>Villain's earring on the right ear; weak scar; hair blows the wrong way for the wind; gun hand ends behind him; open flame on the linstock; round foam ring; large water column.</td></tr>
+<tr><td>41.08–46.24 s</td><td>The splash is 4 to 9% of a ship length behind the stern; the prompt asked for 50%.</td></tr>
 <tr><td>46.24–52.40 s</td><td>Tall water column; still right arm; parrot wings fully open; foam patch; faint dark spot.</td></tr>
+<tr><td>about 47.5, 49.9, 51.3 s</td><td>For the shout “HARD A-PORT!”, the speech tool wrote “Harder points!”. Not confirmed by ear.</td></tr>
 <tr><td>52.40–56.32 s</td><td>The cannonball hides the ship for 1 to 2 s and looks large at the end.</td></tr>
-<tr><td>56.32–61.52 s</td><td>The shark tooth looks like a thin pin.</td></tr>
-<tr><td>61.52–70.0 s</td><td>Landing not shown; no parrot or helmsman; no bowsprit; he drops below the bow before the smoke. Sun glitter is on the other side of the frame from Part 4.</td></tr>
-<tr><td>61.52–63.84 s</td><td>About 13 dB quieter than the shot before.</td></tr>
+<tr><td>56.32–61.52 s</td><td>The shark tooth looks like a thin pin. The cheek scratch is faint.</td></tr>
+<tr><td>61.52–70.0 s</td><td>Landing not shown; no parrot or helmsman; no bowsprit; he drops below the bow before the smoke. At the flash his arms are level with the rail, so he can look as if he holds it. Sun glitter is on the other side of the frame from Part 4.</td></tr>
+<tr><td>61.52–63.84 s</td><td>About 13 dB quieter than the shot before, and 16 dB quieter than the shot after.</td></tr>
 <tr><td>65.0–67.0 s</td><td>The speech detector reports a voice-like sound.</td></tr>
 <tr><td>68.4–68.7 s</td><td>The speech detector reports a swear word inside the boom, probability 0.32. Not confirmed by ear.</td></tr>
 </table></div>
@@ -181,14 +208,73 @@
 <h3>Rights and likeness</h3>
 <p>The hero's face is AI-generated. Ships, parrot, other characters and locations were driven by images from the blog's asset pack. The tutorial says the asset sheets are free to use, but no written licence was found or checked, and the likeness origin of the supporting characters was not verified. The pack files themselves are not published here. The adapted prompts derive from the blog prompts. The two Part 1 prompts are mostly blog text, so they are not published either.</p>
 
-<h2>8. Knowledge captured</h2>
+<h2 id="publishing">8. The sixth session: reports and publication</h2>
+<p>The five film sessions spanned about 30 hours, with breaks. This sixth session had the site live about 25 minutes after it started.</p>
+
+<h3>The request, word for word</h3>
+<blockquote><p>“film 1 accepted. use /dev-journey to write a detailed report how film-1 was created,  starting with  the higgsfield blog. scrub all personal info. include Higgsfield cost. commit and push the final film-1 to github.com/az9713/pirate-movie-experiment. create a README.md describing the project and mention the higgsfield blog post as inspiration. make the video a github page so clicking it plays the video. write another html doc to surface the inner working of the process of creation. what tech-stack was used ? how was claude communicating with higgsfield ? which models were used ? break down all the costs per step. the goal is to surface the process, the cost, the technology used in this creation process - no stone unturned, no warts hidden. AMIAQ. us gh cli”</p></blockquote>
+<p>The user then sent “scrub all personal info” a second time while the agent worked. “AMIAQ” means “ask me if any question”.</p>
+
+<h3>Four decisions that the user made</h3>
+<div class="scroll"><table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Visibility (a Pages site is public, and the repository did not exist)</td><td>Public repository, Pages from <code>/docs</code></td></tr>
+<tr><td>Use of Higgsfield's blog text and asset pack</td><td>A link and the project's own work only</td></tr>
+<tr><td>Is the hero's face a real person?</td><td>The face is AI-generated</td></tr>
+<tr><td>What counts as personal data in the account figures?</td><td>Publish costs; remove IDs, balance and session link</td></tr>
+</table></div>
+
+<h3>How the data was removed</h3>
+<ul>
+<li>Only a new folder was published, with chosen files. Text and binary files were searched for names, paths, IDs and links.</li>
+<li>The two generated PNG images carried an <code>hf-job-id</code> field and a C2PA content-credential block. They were saved again as JPEG without metadata. This also removed the proof inside the file that the images are AI-generated, so the reports say it in text.</li>
+<li>The commit uses the GitHub noreply address. The usual private session link was left out of the commit message.</li>
+<li>A local tool folder, <code>.impeccable/</code>, holds local paths. It is excluded from git.</li>
+</ul>
+
+<h3>What the first draft got wrong</h3>
+<ul>
+<li>It said that the user approved every paid run. Two retakes ran under a wider instruction. The agent corrected this before the review.</li>
+<li>It included the two Part 1 prompts, although 78% and 61% of their words were blog text. The advisor review led to their removal.</li>
+<li>The agent removed a line about 10 credits that the account spent on other work. After the review, a neutral version came back.</li>
+<li>After the review, two fault pictures were replaced, two unused pictures were placed, and “after the door slam” became “after he slaps the map down”.</li>
+</ul>
+
+<h3>Failures in this session</h3>
+<ul>
+<li>The Higgsfield <code>transactions</code> tool failed again, so the cost record comes from the session transcripts.</li>
+<li>A digest script failed: <code>TypeError: '&lt;' not supported between instances of 'NoneType' and 'NoneType'</code>. Another step failed with <code>UnicodeEncodeError: 'charmap' codec can't encode characters</code>.</li>
+<li>A command with <code>cat &gt; /tmp/u.py</code> waited for keyboard input and went to the background. The agent stopped its own task and wrote the script as a file.</li>
+<li>The push warned: <code>File docs/film1.mp4 is 89.81 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB</code>. The push succeeded. Each new version of the film adds about 90 MB to the history.</li>
+<li>The browser blocked automatic playback with sound, so the viewer must press play.</li>
+<li>The site has no <code>favicon.ico</code>, so the browser logs one 404.</li>
+<li>A design check reported <code>cramped-padding</code> on this page. The browser measured 19px inside the boxed summary and 8 to 9px inside table cells. The agent judged it a false positive and switched that rule off for this file only, in a local setting.</li>
+<li>Later, a status check failed with <code>fatal: Needed a single revision</code>, because the agent gave one git command two revisions where it takes one.</li>
+</ul>
+
+<h3>Checks on the live site</h3>
+<p>The pages, stylesheet and poster answered HTTP 200. A range request for the film answered 206. The SHA-256 of the downloaded film was equal to the local file. A scripted click on the README picture opened the player, and a click on play gave playback with decoded audio. At 390 px width the reports had no sideways page scroll and no broken image. Nobody on the agent's side heard the sound.</p>
+
+<h3>The second sweep</h3>
+<p>The user's request was: “write a development journey - no stone left unturned, warts hidden, if not already”. The agent read “warts hidden” as “no warts hidden”, as in the first request. This page already existed, so the agent added the missing items here and did not write a second page. During this pass, a digest script wrote two files into the transcript folder by mistake; the agent moved them to its temporary folder.</p>
+
+<h3>Cost of this session</h3>
+<div class="scroll"><table>
+<tr><th>Period</th><th>Agent (Sonnet 5.5)</th><th>Advisor (Fable 5.2)</th><th>Total</th></tr>
+<tr><td>Reports and publication</td><td class="n">$3.13</td><td class="n">$7.36</td><td class="n">$10.49</td></tr>
+<tr><td>Follow-up turns, up to the second sweep</td><td class="n">$1.59</td><td class="n">$0</td><td class="n">$1.59</td></tr>
+</table></div>
+<p>API list prices, not the amount paid on a subscription. The advisor figure covers 3 billed calls; the session made 4 up to publication. The second sweep itself is not counted. No Higgsfield credit was spent in this session. The context was summarized automatically once, at 363,312 tokens.</p>
+
+<h2>9. Knowledge captured</h2>
 <ul>
 <li>A memory file holds the budget rule: 3 to 5 films each month.</li>
+<li>A second memory file holds the publish rules: costs only, noreply address, no blog text.</li>
 <li><code>HANDOFF.md</code> (not published) holds job records, the join order, faults and model lessons.</li>
 <li>The lessons are public here: split long prompts, start from a full-costume frame, one face for each reference image, camera directions in text can be ignored, and blocked jobs were not charged.</li>
 </ul>
 
-<h2>9. Where things stand</h2>
+<h2>10. Where things stand</h2>
 <p>Film 1 is accepted and published. Film 2 (a desert, starting from the dust of this ending) is not started and needs a new approval. Possible free repairs, if wanted later: mute 65.0–67.0 s and 68.4–68.7 s, and raise the gain of 61.52–63.84 s.</p>
 </main>
 </body>

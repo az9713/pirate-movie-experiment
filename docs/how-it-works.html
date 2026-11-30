@@ -51,6 +51,7 @@ Claude Code on a Windows 11 laptop      model: claude-sonnet-5-5
 <tr><td>Images</td><td>ImageMagick 7.1.1-47</td></tr>
 <tr><td>Generation</td><td>Higgsfield (Plus plan), reached through MCP</td></tr>
 <tr><td>Web research</td><td>Exa search and fetch</td></tr>
+<tr><td>Publishing</td><td>git 2.55.0, GitHub CLI 2.88.1, GitHub Pages, Chrome DevTools connector (browser checks)</td></tr>
 <tr><td>State between sessions</td><td><code>HANDOFF.md</code>, one memory file</td></tr>
 <tr><td>Not used</td><td>Blender, rented GPUs, any custom web service, any API key in the project</td></tr>
 </table></div>
@@ -105,6 +106,7 @@ generate_video {"params": {"ref": "quote:&lt;token&gt;"}}</code></pre>
 <tr><td>generate_video</td><td>15</td><td>transactions (all failed)</td><td>3</td></tr>
 <tr><td>generate_image</td><td>2</td><td>show_generations</td><td>3</td></tr>
 </table></div>
+<p class="muted">The table leaves out 10 calls: <code>get_preset_instructions</code> 2, <code>gpu_list_gpus</code> 1, <code>gpu_list_models</code> 1, <code>gpu_my</code> 1, <code>get_preferences</code> 1, <code>get_host_status</code> 1, and 3 calls to the Higgsfield AI connector.</p>
 
 <h2>5. Prompts</h2>
 <p>The early prompts keep the blog's structure: <code>SCENE CONTEXT</code>, <code>ACTIVE REFERENCES</code> (“Image 1 is the character sheet… the only source of his identity”), <code>LOCATION MAP</code>, <code>FIRST FRAME / BLOCKING</code>, action in order, physics rules, identity locks, camera, audio and style. The blog's <code>@name</code> asset tags became “Image 1”, “Image 2”. Late prompts are short single paragraphs for one shot.</p>
@@ -204,7 +206,7 @@ generate_video {"params": {"ref": "quote:&lt;token&gt;"}}</code></pre>
 <li>The advisor is 68% of the Claude figure. Each call sends the whole conversation with no cache discount.</li>
 <li>The agent read 94 million cached tokens. Long sessions cause this: every tool call re-reads the conversation.</li>
 <li>The transcripts hold more advisor call entries (39) than the usage records bill (24). The difference was not explained, so the advisor figure can be low.</li>
-<li>Not included: the later session that wrote these reports and published the repository.</li>
+<li>Not included in the table: the later session that wrote these reports and published the repository. Up to publication it cost about US$10.49 at list prices (<a href="journey.html#publishing">details</a>).</li>
 <li>Session 1 also covered questions that film 1 did not need (Blender, GPU rental).</li>
 </ul>
 <p>Combined, at list prices: about US$80 (US$11.38 media plus US$68.68 model use), or about US$1.14 per finished second. Electricity, the user's time and subscription fees are not counted.</p>
